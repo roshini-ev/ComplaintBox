@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit Complaint – ComplaintBox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>Submit a Public Grievance</h1>
+      <p>Provide accurate location and issue details so the responsible department can act promptly.</p>
+    </div>
+  </section>
+
+  <main class="container" style="padding:2rem 1.25rem;">
+    <div id="auth-required-box" style="display:none;" class="card">
+      <div class="empty-state">
+        <div class="empty-state-icon">🔒</div>
+        <h2 style="margin:0 0 0.5rem;color:var(--navy-900);">Sign In Required</h2>
+        <p style="margin:0 0 1.25rem;">Please sign in or register as a citizen to submit a grievance and receive your tracking ID.</p>
+        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+          <a href="./login.html?redirect=./submit.html" class="btn btn-primary">Sign In / Register</a>
+          <button type="button" class="btn btn-outline" id="quick-demo-citizen" style="display:none;">Try Demo Citizen</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="submit-card" class="card" style="display:none;max-width:880px;margin:0 auto;">
+      <div id="form-alert"></div>
+      <form id="complaint-form" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="citizen-name">Citizen Name</label>
+            <input type="text" id="citizen-name" class="form-control" readonly />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="citizen-email">Email Address</label>
+            <input type="email" id="citizen-email" class="form-control" readonly />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="citizen-mobile">Mobile Number <span class="required-star">*</span></label>
+            <input type="tel" id="citizen-mobile" class="form-control" placeholder="10-digit mobile number" required />
+            <div class="form-error" id="err-mobile"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="category">Complaint Category <span class="required-star">*</span></label>
+            <select id="category" class="form-select" required>
+              <option value="">Select category...</option>
+            </select>
+            <div class="form-error" id="err-category"></div>
+          </div>
+
+          <div class="form-group form-full">
+            <label class="form-label" for="title">Complaint Title <span class="required-star">*</span></label>
+            <input type="text" id="title" class="form-control" placeholder="Brief summary of the issue (e.g., Potholes on Main Road)" maxlength="120" required />
+            <div class="form-error" id="err-title"></div>
+          </div>
+
+          <div class="form-group form-full">
+            <label class="form-label" for="description">Complaint Description <span class="required-star">*</span></label>
+            <textarea id="description" class="form-textarea" placeholder="Describe the problem, how long it has persisted, and any safety hazards..." maxlength="2000" required></textarea>
+            <div class="form-error" id="err-description"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="state">State <span class="required-star">*</span></label>
+            <input type="text" id="state" class="form-control" placeholder="e.g., Tamil Nadu" required />
+            <div class="form-error" id="err-state"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="district">District <span class="required-star">*</span></label>
+            <input type="text" id="district" class="form-control" placeholder="e.g., Chennai" required />
+            <div class="form-error" id="err-district"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="city">City / Town <span class="required-star">*</span></label>
+            <input type="text" id="city" class="form-control" placeholder="e.g., Chennai" required />
+            <div class="form-error" id="err-city"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="priority">Complaint Priority <span class="required-star">*</span></label>
+            <select id="priority" class="form-select" required></select>
+            <div class="form-error" id="err-priority"></div>
+          </div>
+
+          <div class="form-group form-full">
+            <label class="form-label" for="address">Full Address / Landmark <span class="required-star">*</span></label>
+            <input type="text" id="address" class="form-control" placeholder="Street name, ward number, nearby landmark" required />
+            <div class="form-error" id="err-address"></div>
+          </div>
+
+          <div class="form-group form-full">
+            <label class="form-label" for="image-file">Upload Supporting Image (Optional)</label>
+            <input type="file" id="image-file" class="form-control" accept="image/*" />
+            <div class="form-hint">Accepted formats: JPG, PNG, WebP. Stored in Firebase Storage when configured, or locally in Demo Mode.</div>
+            <img id="image-preview" alt="Selected evidence preview" style="display:none;max-height:180px;margin-top:0.5rem;border-radius:8px;border:1px solid var(--border-subtle);" />
+          </div>
+        </div>
+
+        <div style="margin-top:1.5rem;display:flex;justify-content:flex-end;gap:0.75rem;flex-wrap:wrap;">
+          <a href="./dashboard.html" class="btn btn-outline">Cancel</a>
+          <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">Submit Complaint</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Confirmation Card -->
+    <div id="confirmation-card" class="card" style="display:none;max-width:720px;margin:0 auto;text-align:center;">
+      <div style="font-size:3rem;margin-bottom:0.5rem;">✅</div>
+      <h2 style="margin:0 0 0.4rem;color:var(--navy-900);">Complaint Submitted Successfully!</h2>
+      <p style="color:var(--text-secondary);margin:0 0 1.25rem;">Your grievance has been recorded with initial status <strong>Submitted</strong>.</p>
+      <div style="background:var(--navy-50);border:1px dashed var(--navy-700);border-radius:12px;padding:1rem 1.25rem;display:inline-flex;align-items:center;gap:0.85rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem;">
+        <span style="font-size:0.88rem;color:var(--text-secondary);">Complaint ID:</span>
+        <strong id="generated-id" style="font-size:1.3rem;color:var(--navy-900);letter-spacing:0.03em;"></strong>
+        <button type="button" class="btn btn-navy btn-sm" id="copy-id-btn">📋 Copy ID</button>
+      </div>
+      <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+        <a id="track-now-link" href="./track.html" class="btn btn-primary">🔍 Track Complaint</a>
+        <button type="button" class="btn btn-outline" id="download-pdf-btn">📄 Download PDF Receipt</button>
+        <a href="./dashboard.html" class="btn btn-outline">Go to Dashboard</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module">
+    import { initLayout, showToast, downloadComplaintPDF } from './js/ui.js';
+    import { CATEGORIES, PRIORITIES, submitComplaint, isDemoMode, enterDemoSession } from './js/store.js';
+
+    const mobileRegex = /^[0-9]{10,15}$/;
+
+    (async () => {
+      const user = await initLayout('submit');
+
+      if (!user) {
+        document.getElementById('auth-required-box').style.display = 'block';
+        if (isDemoMode()) {
+          const quickBtn = document.getElementById('quick-demo-citizen');
+          quickBtn.style.display = 'inline-flex';
+          quickBtn.addEventListener('click', () => {
+            enterDemoSession('citizen');
+            window.location.reload();
+          });
+        }
+        return;
+      }
+
+      document.getElementById('submit-card').style.display = 'block';
+      document.getElementById('citizen-name').value = user.name || '';
+      document.getElementById('citizen-email').value = user.email || '';
+      document.getElementById('citizen-mobile').value = user.mobile || '';
+
+      const catSelect = document.getElementById('category');
+      CATEGORIES.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        catSelect.appendChild(opt);
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const preCat = params.get('category');
+      if (preCat && CATEGORIES.includes(preCat)) {
+        catSelect.value = preCat;
+      }
+
+      const prioSelect = document.getElementById('priority');
+      PRIORITIES.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        if (p === 'Medium') opt.selected = true;
+        prioSelect.appendChild(opt);
+      });
+
+      const fileInput = document.getElementById('image-file');
+      const preview = document.getElementById('image-preview');
+      fileInput.addEventListener('change', () => {
+        const f = fileInput.files[0];
+        if (!f) {
+          preview.style.display = 'none';
+          return;
+        }
+        preview.src = URL.createObjectURL(f);
+        preview.style.display = 'block';
+      });
+
+      let lastCreated = null;
+
+      document.getElementById('complaint-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        document.querySelectorAll('.form-error').forEach((el) => (el.textContent = ''));
+        document.getElementById('form-alert').innerHTML = '';
+
+        const mobile = document.getElementById('citizen-mobile').value.trim().replace(/[\s-]/g, '');
+        const category = catSelect.value;
+        const title = document.getElementById('title').value.trim();
+        const description = document.getElementById('description').value.trim();
+        const state = document.getElementById('state').value.trim();
+        const district = document.getElementById('district').value.trim();
+        const city = document.getElementById('city').value.trim();
+        const priority = prioSelect.value;
+        const address = document.getElementById('address').value.trim();
+
+        let valid = true;
+        if (!mobileRegex.test(mobile)) {
+          document.getElementById('err-mobile').textContent = 'Enter a valid 10–15 digit mobile number.';
+          valid = false;
+        }
+        if (!category) {
+          document.getElementById('err-category').textContent = 'Please select a complaint category.';
+          valid = false;
+        }
+        if (title.length < 5) {
+          document.getElementById('err-title').textContent = 'Title must be at least 5 characters.';
+          valid = false;
+        }
+        if (description.length < 15) {
+          document.getElementById('err-description').textContent = 'Please provide a detailed description (at least 15 characters).';
+          valid = false;
+        }
+        if (!state) {
+          document.getElementById('err-state').textContent = 'State is required.';
+          valid = false;
+        }
+        if (!district) {
+          document.getElementById('err-district').textContent = 'District is required.';
+          valid = false;
+        }
+        if (!city) {
+          document.getElementById('err-city').textContent = 'City / Town is required.';
+          valid = false;
+        }
+        if (!address) {
+          document.getElementById('err-address').textContent = 'Full address is required.';
+          valid = false;
+        }
+        if (!valid) return;
+
+        const btn = document.getElementById('submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+
+        try {
+          lastCreated = await submitComplaint(
+            {
+              citizenName: user.name,
+              email: user.email,
+              mobile,
+              category,
+              title,
+              description,
+              state,
+              district,
+              city,
+              priority,
+              address
+            },
+            fileInput.files[0] || null
+          );
+
+          document.getElementById('submit-card').style.display = 'none';
+          document.getElementById('confirmation-card').style.display = 'block';
+          document.getElementById('generated-id').textContent = lastCreated.complaintId;
+          document.getElementById('track-now-link').href = `./track.html?id=${encodeURIComponent(lastCreated.complaintId)}`;
+          showToast(`Complaint ${lastCreated.complaintId} submitted!`, 'success');
+        } catch (err) {
+          document.getElementById('form-alert').innerHTML = `<div class="alert alert-danger">${err.message || 'Submission failed.'}</div>`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Submit Complaint';
+        }
+      });
+
+      document.getElementById('copy-id-btn').addEventListener('click', async () => {
+        const id = document.getElementById('generated-id').textContent;
+        try {
+          await navigator.clipboard.writeText(id);
+          showToast('Complaint ID copied to clipboard!', 'success');
+        } catch {
+          showToast(`Complaint ID: ${id}`, 'info');
+        }
+      });
+
+      document.getElementById('download-pdf-btn').addEventListener('click', () => {
+        if (lastCreated) downloadComplaintPDF(lastCreated);
+      });
+    })();
+  </script>
+</body>
+</html>

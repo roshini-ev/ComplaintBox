@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Complaint – ComplaintBox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner no-print">
+    <div class="container">
+      <h1>Track Your Complaint</h1>
+      <p>Enter your unique Complaint ID to view real-time status, assigned department, and administrator remarks.</p>
+    </div>
+  </section>
+
+  <main class="container" style="padding:2rem 1.25rem;">
+    <!-- Search Card -->
+    <div class="card no-print" style="max-width:760px;margin:0 auto 1.75rem;">
+      <form id="track-form" style="display:flex;gap:0.75rem;flex-wrap:wrap;" novalidate>
+        <input
+          type="text"
+          id="track-id-input"
+          class="form-control"
+          placeholder="Enter Complaint ID (e.g., CMP-2026-1001)"
+          style="flex:1 1 260px;"
+          required
+        />
+        <button type="submit" class="btn btn-primary" id="track-btn">🔍 Track Status</button>
+      </form>
+      <div id="demo-sample-ids" style="display:none;margin-top:0.85rem;font-size:0.84rem;color:var(--text-secondary);">
+        <strong>Sample Demo IDs:</strong>
+        <button type="button" class="btn btn-outline btn-sm sample-id-btn" data-id="CMP-2026-1001">CMP-2026-1001</button>
+        <button type="button" class="btn btn-outline btn-sm sample-id-btn" data-id="CMP-2026-1002">CMP-2026-1002</button>
+        <button type="button" class="btn btn-outline btn-sm sample-id-btn" data-id="CMP-2026-1003">CMP-2026-1003</button>
+        <button type="button" class="btn btn-outline btn-sm sample-id-btn" data-id="CMP-2026-1004">CMP-2026-1004</button>
+        <button type="button" class="btn btn-outline btn-sm sample-id-btn" data-id="CMP-2026-1005">CMP-2026-1005</button>
+      </div>
+    </div>
+
+    <div id="track-feedback"></div>
+
+    <!-- Result Card -->
+    <div id="track-result" class="card" style="display:none;max-width:920px;margin:0 auto;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+        <div>
+          <div style="font-size:0.82rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Complaint ID</div>
+          <h2 id="res-id" style="margin:0.15rem 0 0.25rem;color:var(--navy-900);"></h2>
+          <div id="res-title" style="font-size:1.1rem;font-weight:600;color:var(--text-primary);"></div>
+        </div>
+        <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;" class="no-print">
+          <span id="res-status-badge"></span>
+          <button type="button" class="btn btn-outline btn-sm" id="print-btn">🖨️ Print Receipt</button>
+          <button type="button" class="btn btn-navy btn-sm" id="pdf-btn">📄 Download PDF</button>
+        </div>
+      </div>
+
+      <!-- Visual Progress Tracker -->
+      <div id="res-tracker"></div>
+
+      <div class="detail-grid" style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border-subtle);">
+        <div>
+          <div class="detail-item-label">Category</div>
+          <div class="detail-item-value" id="res-category"></div>
+        </div>
+        <div>
+          <div class="detail-item-label">Priority</div>
+          <div class="detail-item-value" id="res-priority"></div>
+        </div>
+        <div>
+          <div class="detail-item-label">Assigned Department</div>
+          <div class="detail-item-value" id="res-dept"></div>
+        </div>
+        <div>
+          <div class="detail-item-label">Location</div>
+          <div class="detail-item-value" id="res-location"></div>
+        </div>
+        <div>
+          <div class="detail-item-label">Submission Date</div>
+          <div class="detail-item-value" id="res-created"></div>
+        </div>
+        <div>
+          <div class="detail-item-label">Last Updated</div>
+          <div class="detail-item-value" id="res-updated"></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:1.25rem;">
+        <div class="detail-item-label">Description</div>
+        <p id="res-description" style="margin:0.35rem 0 0;color:var(--text-secondary);"></p>
+      </div>
+
+      <div id="res-remarks-box" class="alert alert-info" style="margin-bottom:1.5rem;">
+        <div>
+          <strong>Administrator Remarks:</strong>
+          <div id="res-remarks" style="margin-top:0.2rem;"></div>
+        </div>
+      </div>
+
+      <div id="res-image-box" style="display:none;margin-bottom:1.5rem;">
+        <div class="detail-item-label" style="margin-bottom:0.4rem;">Supporting Image</div>
+        <img id="res-image" alt="Complaint supporting evidence" style="max-height:260px;border-radius:10px;border:1px solid var(--border-subtle);" />
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 0.85rem;font-size:1.02rem;color:var(--navy-900);">Complaint History Timeline</h3>
+        <ul class="timeline" id="res-timeline"></ul>
+      </div>
+    </div>
+
+    <!-- Logged-in Citizen History -->
+    <div id="my-history-card" class="card no-print" style="display:none;max-width:920px;margin:1.75rem auto 0;">
+      <h3 style="margin:0 0 1rem;color:var(--navy-900);">Your Recent Complaints</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Complaint ID</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="my-history-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module">
+    import {
+      initLayout,
+      escapeHtml,
+      formatDate,
+      statusBadge,
+      priorityBadge,
+      renderProgressTracker,
+      downloadComplaintPDF
+    } from './js/ui.js';
+    import { getComplaintById, getMyComplaints, isDemoMode } from './js/store.js';
+
+    let currentComplaint = null;
+
+    async function lookupComplaint(id) {
+      const feedback = document.getElementById('track-feedback');
+      const resultCard = document.getElementById('track-result');
+      feedback.innerHTML = '';
+      resultCard.style.display = 'none';
+
+      if (!id.trim()) {
+        feedback.innerHTML = '<div class="alert alert-warning" style="max-width:760px;margin:0 auto 1rem;">Please enter a Complaint ID.</div>';
+        return;
+      }
+
+      try {
+        const res = await getComplaintById(id);
+        if (!res) {
+          feedback.innerHTML = `<div class="alert alert-danger" style="max-width:760px;margin:0 auto 1rem;">No complaint found with ID <strong>${escapeHtml(id)}</strong>.</div>`;
+          return;
+        }
+        const { complaint: c, history } = res;
+        currentComplaint = c;
+
+        document.getElementById('res-id').textContent = c.complaintId;
+        document.getElementById('res-title').textContent = c.title;
+        document.getElementById('res-status-badge').innerHTML = statusBadge(c.status);
+        document.getElementById('res-tracker').innerHTML = renderProgressTracker(c.status);
+        document.getElementById('res-category').textContent = c.category;
+        document.getElementById('res-priority').innerHTML = priorityBadge(c.priority);
+        document.getElementById('res-dept').textContent = c.department || 'Pending Assignment';
+        document.getElementById('res-location').textContent = `${c.address}, ${c.city}, ${c.district}, ${c.state}`;
+        document.getElementById('res-created').textContent = formatDate(c.createdAt);
+        document.getElementById('res-updated').textContent = formatDate(c.updatedAt);
+        document.getElementById('res-description').textContent = c.description;
+        document.getElementById('res-remarks').textContent = c.adminRemarks || 'No administrator remarks yet.';
+
+        const remarksBox = document.getElementById('res-remarks-box');
+        remarksBox.className = `alert ${c.status === 'Rejected' ? 'alert-danger' : 'alert-info'}`;
+
+        const imgBox = document.getElementById('res-image-box');
+        if (c.imageUrl) {
+          document.getElementById('res-image').src = c.imageUrl;
+          imgBox.style.display = 'block';
+        } else {
+          imgBox.style.display = 'none';
+        }
+
+        const timeline = document.getElementById('res-timeline');
+        timeline.innerHTML = history.length
+          ? history
+              .map(
+                (h) => `
+              <li class="timeline-item">
+                <div><strong>${escapeHtml(h.newStatus)}</strong> ${h.previousStatus ? `<span style="color:var(--text-muted);font-size:0.85rem;">(from ${escapeHtml(h.previousStatus)})</span>` : ''}</div>
+                <div style="font-size:0.9rem;color:var(--text-secondary);">${escapeHtml(h.remarks || '')}</div>
+                <div class="timeline-meta">By ${escapeHtml(h.updatedBy)} • ${escapeHtml(formatDate(h.updatedAt))}</div>
+              </li>`
+              )
+              .join('')
+          : '<li class="timeline-item">No history entries recorded yet.</li>';
+
+        resultCard.style.display = 'block';
+      } catch (err) {
+        if (err.message === 'AUTH_REQUIRED') {
+          feedback.innerHTML = `<div class="alert alert-warning" style="max-width:760px;margin:0 auto 1rem;">Please <a href="./login.html?redirect=./track.html"><strong>sign in</strong></a> to view your complaint details.</div>`;
+        } else {
+          feedback.innerHTML = `<div class="alert alert-danger" style="max-width:760px;margin:0 auto 1rem;">${escapeHtml(err.message || 'Failed to fetch complaint.')}</div>`;
+        }
+      }
+    }
+
+    (async () => {
+      const user = await initLayout('track');
+
+      if (isDemoMode()) {
+        document.getElementById('demo-sample-ids').style.display = 'block';
+        document.querySelectorAll('.sample-id-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.getElementById('track-id-input').value = btn.dataset.id;
+            lookupComplaint(btn.dataset.id);
+          });
+        });
+      }
+
+      document.getElementById('track-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        lookupComplaint(document.getElementById('track-id-input').value);
+      });
+
+      document.getElementById('print-btn').addEventListener('click', () => window.print());
+      document.getElementById('pdf-btn').addEventListener('click', () => {
+        if (currentComplaint) downloadComplaintPDF(currentComplaint);
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const qId = params.get('id');
+      if (qId) {
+        document.getElementById('track-id-input').value = qId;
+        lookupComplaint(qId);
+      }
+
+      if (user) {
+        const mine = await getMyComplaints();
+        if (mine.length) {
+          document.getElementById('my-history-card').style.display = 'block';
+          document.getElementById('my-history-body').innerHTML = mine
+            .slice(0, 6)
+            .map(
+              (c) => `
+            <tr>
+              <td><strong>${escapeHtml(c.complaintId)}</strong></td>
+              <td>${escapeHtml(c.title)}</td>
+              <td>${escapeHtml(c.category)}</td>
+              <td>${statusBadge(c.status)}</td>
+              <td><button type="button" class="btn btn-outline btn-sm quick-track-btn" data-id="${escapeHtml(c.complaintId)}">Track</button></td>
+            </tr>`
+            )
+            .join('');
+          document.querySelectorAll('.quick-track-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              document.getElementById('track-id-input').value = btn.dataset.id;
+              lookupComplaint(btn.dataset.id);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          });
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

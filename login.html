@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login &amp; Register – ComplaintBox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container">
+    <div class="auth-wrapper">
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="login">Citizen Login</button>
+          <button type="button" class="tab-btn" data-tab="register">Register</button>
+          <button type="button" class="tab-btn" data-tab="admin">Admin Login</button>
+        </div>
+
+        <div id="auth-alert"></div>
+
+        <!-- Citizen Login Form -->
+        <form id="login-form" novalidate>
+          <h2 style="margin:0 0 0.35rem;color:var(--navy-900);">Citizen Sign In</h2>
+          <p style="margin:0 0 1.25rem;font-size:0.9rem;color:var(--text-secondary);">Access your dashboard and submit or track grievances.</p>
+
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label class="form-label" for="login-email">Email Address <span class="required-star">*</span></label>
+            <input type="email" id="login-email" class="form-control" placeholder="you@example.com" required />
+            <div class="form-error" id="err-login-email"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:1.15rem;">
+            <label class="form-label" for="login-password">Password <span class="required-star">*</span></label>
+            <div class="input-password-wrap">
+              <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required />
+              <button type="button" class="password-toggle" data-toggle="login-password">Show</button>
+            </div>
+            <div class="form-error" id="err-login-password"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="login-submit-btn">Sign In</button>
+        </form>
+
+        <!-- Citizen Registration Form -->
+        <form id="register-form" style="display:none;" novalidate>
+          <h2 style="margin:0 0 0.35rem;color:var(--navy-900);">Create Citizen Account</h2>
+          <p style="margin:0 0 1.25rem;font-size:0.9rem;color:var(--text-secondary);">Register to submit complaints and receive status updates.</p>
+
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label class="form-label" for="reg-name">Full Name <span class="required-star">*</span></label>
+            <input type="text" id="reg-name" class="form-control" placeholder="Enter your full name" required />
+            <div class="form-error" id="err-reg-name"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label class="form-label" for="reg-email">Email Address <span class="required-star">*</span></label>
+            <input type="email" id="reg-email" class="form-control" placeholder="you@example.com" required />
+            <div class="form-error" id="err-reg-email"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label class="form-label" for="reg-mobile">Mobile Number <span class="required-star">*</span></label>
+            <input type="tel" id="reg-mobile" class="form-control" placeholder="10-digit mobile number" required />
+            <div class="form-error" id="err-reg-mobile"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label class="form-label" for="reg-password">Password <span class="required-star">*</span></label>
+            <div class="input-password-wrap">
+              <input type="password" id="reg-password" class="form-control" placeholder="Minimum 6 characters" required />
+              <button type="button" class="password-toggle" data-toggle="reg-password">Show</button>
+            </div>
+            <div class="form-error" id="err-reg-password"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:1.15rem;">
+            <label class="form-label" for="reg-confirm">Confirm Password <span class="required-star">*</span></label>
+            <div class="input-password-wrap">
+              <input type="password" id="reg-confirm" class="form-control" placeholder="Re-enter password" required />
+              <button type="button" class="password-toggle" data-toggle="reg-confirm">Show</button>
+            </div>
+            <div class="form-error" id="err-reg-confirm"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;" id="reg-submit-btn">Create Account</button>
+        </form>
+
+        <!-- Admin Login Form -->
+        <form id="admin-form" style="display:none;" novalidate>
+          <h2 style="margin:0 0 0.35rem;color:var(--navy-900);">Administrator Sign In</h2>
+          <p style="margin:0 0 1rem;font-size:0.9rem;color:var(--text-secondary);">
+            Authorized municipal administrators only. Admin privileges are verified server-side via Firestore security rules.
+          </p>
+
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label class="form-label" for="admin-email">Admin Email <span class="required-star">*</span></label>
+            <input type="email" id="admin-email" class="form-control" placeholder="admin@municipality.gov" required />
+            <div class="form-error" id="err-admin-email"></div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:1.15rem;">
+            <label class="form-label" for="admin-password">Password <span class="required-star">*</span></label>
+            <div class="input-password-wrap">
+              <input type="password" id="admin-password" class="form-control" placeholder="Enter admin password" required />
+              <button type="button" class="password-toggle" data-toggle="admin-password">Show</button>
+            </div>
+            <div class="form-error" id="err-admin-password"></div>
+          </div>
+
+          <button type="submit" class="btn btn-navy" style="width:100%;" id="admin-submit-btn">Sign In as Administrator</button>
+        </form>
+
+        <!-- Demo Mode Quick Access (Only shown when Firebase is not configured) -->
+        <div id="demo-quick-box" style="display:none;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border-subtle);">
+          <div class="alert alert-warning" style="margin-bottom:0.85rem;">
+            <span><strong>Demo Mode Active:</strong> No Firebase credentials configured. Use the quick preview buttons below to test citizen or administrator workflows locally in your browser.</span>
+          </div>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" style="flex:1;" id="demo-citizen-btn">👤 Try Demo Citizen</button>
+            <button type="button" class="btn btn-navy" style="flex:1;" id="demo-admin-btn">🛡️ Enter Demo Admin Preview</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module">
+    import { initLayout, showToast } from './js/ui.js';
+    import { loginWithEmail, registerCitizen, enterDemoSession, isDemoMode, logout } from './js/store.js';
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const mobileRegex = /^[0-9]{10,15}$/;
+
+    function setAlert(msg, type = 'danger') {
+      const box = document.getElementById('auth-alert');
+      box.innerHTML = msg ? `<div class="alert alert-${type}">${msg}</div>` : '';
+    }
+
+    function clearErrors() {
+      document.querySelectorAll('.form-error').forEach((el) => (el.textContent = ''));
+    }
+
+    (async () => {
+      const user = await initLayout('login');
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get('redirect');
+
+      if (user && !params.get('switch')) {
+        window.location.href = redirect || (user.role === 'admin' ? './admin.html' : './dashboard.html');
+        return;
+      }
+
+      if (isDemoMode()) {
+        document.getElementById('demo-quick-box').style.display = 'block';
+      }
+
+      // Tabs
+      const tabs = document.querySelectorAll('.tab-btn');
+      const forms = {
+        login: document.getElementById('login-form'),
+        register: document.getElementById('register-form'),
+        admin: document.getElementById('admin-form')
+      };
+
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabs.forEach((t) => t.classList.remove('active'));
+          btn.classList.add('active');
+          setAlert('');
+          clearErrors();
+          const target = btn.dataset.tab;
+          Object.entries(forms).forEach(([k, f]) => {
+            f.style.display = k === target ? 'block' : 'none';
+          });
+        });
+      });
+
+      // Password visibility toggles
+      document.querySelectorAll('.password-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.dataset.toggle);
+          const isPwd = input.type === 'password';
+          input.type = isPwd ? 'text' : 'password';
+          btn.textContent = isPwd ? 'Hide' : 'Show';
+        });
+      });
+
+      // Citizen Login
+      forms.login.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearErrors();
+        setAlert('');
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        let valid = true;
+        if (!emailRegex.test(email)) {
+          document.getElementById('err-login-email').textContent = 'Please enter a valid email address.';
+          valid = false;
+        }
+        if (!password) {
+          document.getElementById('err-login-password').textContent = 'Password is required.';
+          valid = false;
+        }
+        if (!valid) return;
+
+        const btn = document.getElementById('login-submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'Signing in...';
+        try {
+          const signedIn = await loginWithEmail(email, password);
+          showToast('Signed in successfully!', 'success');
+          window.location.href = redirect || (signedIn.role === 'admin' ? './admin.html' : './dashboard.html');
+        } catch (err) {
+          setAlert(err.message || 'Sign in failed.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Sign In';
+        }
+      });
+
+      // Citizen Register
+      forms.register.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearErrors();
+        setAlert('');
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const mobile = document.getElementById('reg-mobile').value.trim().replace(/[\s-]/g, '');
+        const password = document.getElementById('reg-password').value;
+        const confirm = document.getElementById('reg-confirm').value;
+
+        let valid = true;
+        if (name.length < 2) {
+          document.getElementById('err-reg-name').textContent = 'Please enter your full name (at least 2 characters).';
+          valid = false;
+        }
+        if (!emailRegex.test(email)) {
+          document.getElementById('err-reg-email').textContent = 'Please enter a valid email address.';
+          valid = false;
+        }
+        if (!mobileRegex.test(mobile)) {
+          document.getElementById('err-reg-mobile').textContent = 'Enter a valid 10–15 digit mobile number.';
+          valid = false;
+        }
+        if (password.length < 6) {
+          document.getElementById('err-reg-password').textContent = 'Password must be at least 6 characters.';
+          valid = false;
+        }
+        if (password !== confirm) {
+          document.getElementById('err-reg-confirm').textContent = 'Passwords do not match.';
+          valid = false;
+        }
+        if (!valid) return;
+
+        const btn = document.getElementById('reg-submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'Creating account...';
+        try {
+          await registerCitizen({ name, email, mobile, password });
+          showToast('Account created! Welcome to ComplaintBox.', 'success');
+          window.location.href = redirect || './dashboard.html';
+        } catch (err) {
+          setAlert(err.message || 'Registration failed.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Create Account';
+        }
+      });
+
+      // Admin Login
+      forms.admin.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearErrors();
+        setAlert('');
+        const email = document.getElementById('admin-email').value.trim();
+        const password = document.getElementById('admin-password').value;
+
+        let valid = true;
+        if (!emailRegex.test(email)) {
+          document.getElementById('err-admin-email').textContent = 'Please enter a valid administrator email.';
+          valid = false;
+        }
+        if (!password) {
+          document.getElementById('err-admin-password').textContent = 'Password is required.';
+          valid = false;
+        }
+        if (!valid) return;
+
+        const btn = document.getElementById('admin-submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'Verifying...';
+        try {
+          const signedIn = await loginWithEmail(email, password);
+          if (signedIn.role !== 'admin') {
+            await logout();
+            throw new Error('This account does not have administrator privileges.');
+          }
+          showToast('Welcome, Administrator.', 'success');
+          window.location.href = './admin.html';
+        } catch (err) {
+          setAlert(err.message || 'Administrator sign in failed.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Sign In as Administrator';
+        }
+      });
+
+      // Demo Mode Quick Access
+      document.getElementById('demo-citizen-btn')?.addEventListener('click', () => {
+        enterDemoSession('citizen');
+        showToast('Entered Demo Citizen mode.', 'success');
+        window.location.href = redirect || './dashboard.html';
+      });
+
+      document.getElementById('demo-admin-btn')?.addEventListener('click', () => {
+        enterDemoSession('admin');
+        showToast('Entered Demo Admin preview.', 'success');
+        window.location.href = './admin.html';
+      });
+    })();
+  </script>
+</body>
+</html>

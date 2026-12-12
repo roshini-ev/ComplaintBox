@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid} (matches Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required, immutable, 1..128 chars, equals {uid})
+    //   - name: string (required, 1..100 chars)
+    //   - email: string (required, immutable, valid email, <= 254 chars)
+    //   - mobile: string (required, 1..20 chars)
+    //   - role: string (required, immutable, 'citizen' on client create; 'citizen' | 'admin')
+    //   - createdAt: timestamp (required, immutable)
+    //
+    // Collection: complaints
+    // Document ID: {complaintId}
+    // Fields:
+    //   - complaintId: string (required, immutable, 1..128 chars, equals {complaintId})
+    //   - userId: string (required, immutable, 1..128 chars, equals auth.uid on create)
+    //   - citizenName: string (required, 1..100 chars)
+    //   - email: string (required, valid email, <= 254 chars)
+    //   - mobile: string (required, 1..20 chars)
+    //   - category: string (required, 1..100 chars)
+    //   - title: string (required, 1..200 chars)
+    //   - description: string (required, 1..5000 chars)
+    //   - priority: string (required, 'Low' | 'Medium' | 'High' | 'Critical')
+    //   - state: string (required, 1..100 chars)
+    //   - district: string (required, 1..100 chars)
+    //   - city: string (required, 1..100 chars)
+    //   - address: string (required, 1..500 chars)
+    //   - imageUrl: string (required, '' or valid http/https URL, <= 2048 chars)
+    //   - department: string (required, '' on create, <= 100 chars)
+    //   - status: string (required, 'Submitted' on create; 'Submitted' | 'Under Review' | 'Assigned' | 'In Progress' | 'Resolved' | 'Rejected')
+    //   - adminRemarks: string (required, '' on create, <= 2000 chars)
+    //   - createdAt: timestamp (required, immutable)
+    //   - updatedAt: timestamp (required)
+    //
+    // Collection: complaintHistory
+    // Document ID: {historyId}
+    // Fields:
+    //   - complaintId: string (required, 1..128 chars)
+    //   - previousStatus: string (required, '' | 'Submitted' | 'Under Review' | 'Assigned' | 'In Progress' | 'Resolved' | 'Rejected')
+    //   - newStatus: string (required, 'Submitted' | 'Under Review' | 'Assigned' | 'In Progress' | 'Resolved' | 'Rejected')
+    //   - remarks: string (required, <= 2000 chars)
+    //   - updatedBy: string (required, 1..128 chars)
+    //   - updatedAt: timestamp (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 2048 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidStatus(status) {
+      return status in [
+        'Submitted',
+        'Under Review',
+        'Assigned',
+        'In Progress',
+        'Resolved',
+        'Rejected'
+      ];
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data, uid) {
+      let allowedFields = ['uid', 'name', 'email', 'mobile', 'role', 'createdAt'];
+      return hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(allowedFields) &&
+        isValidString(data.uid, 1, 128) &&
+        data.uid == uid &&
+        isValidString(data.name, 1, 100) &&
+        isValidEmail(data.email) &&
+        isValidString(data.mobile, 1, 20) &&
+        data.role in ['citizen', 'admin'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidComplaint(data, complaintId) {
+      let allowedFields = [
+        'complaintId', 'userId', 'citizenName', 'email', 'mobile',
+        'category', 'title', 'description', 'priority', 'state',
+        'district', 'city', 'address', 'imageUrl', 'department',
+        'status', 'adminRemarks', 'createdAt', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(allowedFields) &&
+        isValidString(data.complaintId, 1, 128) &&
+        data.complaintId == complaintId &&
+        isValidString(data.userId, 1, 128) &&
+        isValidString(data.citizenName, 1, 100) &&
+        isValidEmail(data.email) &&
+        isValidString(data.mobile, 1, 20) &&
+        isValidString(data.category, 1, 100) &&
+        isValidString(data.title, 1, 200) &&
+        isValidString(data.description, 1, 5000) &&
+        data.priority in ['Low', 'Medium', 'High', 'Critical'] &&
+        isValidString(data.state, 1, 100) &&
+        isValidString(data.district, 1, 100) &&
+        isValidString(data.city, 1, 100) &&
+        isValidString(data.address, 1, 500) &&
+        data.imageUrl is string &&
+        data.imageUrl.size() <= 2048 &&
+        (data.imageUrl == '' || isValidUrl(data.imageUrl)) &&
+        isValidString(data.department, 0, 100) &&
+        isValidStatus(data.status) &&
+        isValidString(data.adminRemarks, 0, 2000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidComplaintHistory(data) {
+      let allowedFields = [
+        'complaintId', 'previousStatus', 'newStatus',
+        'remarks', 'updatedBy', 'updatedAt'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+        hasRequiredFields(allowedFields) &&
+        isValidString(data.complaintId, 1, 128) &&
+        (data.previousStatus == '' || isValidStatus(data.previousStatus)) &&
+        isValidStatus(data.newStatus) &&
+        isValidString(data.remarks, 0, 2000) &&
+        isValidString(data.updatedBy, 1, 128) &&
+        data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid) &&
+        isValidUser(request.resource.data, uid) &&
+        request.resource.data.role == 'citizen';
+      allow update: if isOwner(uid) &&
+        isValidUser(request.resource.data, uid) &&
+        areImmutableFieldsUnchanged(['uid', 'email', 'role', 'createdAt']) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'mobile']);
+      allow delete: if false;
+    }
+
+    match /complaints/{complaintId} {
+      allow get, list: if isAdmin() ||
+        (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() &&
+        isValidComplaint(request.resource.data, complaintId) &&
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'Submitted' &&
+        request.resource.data.department == '' &&
+        request.resource.data.adminRemarks == '';
+      allow update: if isAdmin() &&
+        isValidComplaint(request.resource.data, complaintId) &&
+        areImmutableFieldsUnchanged(['userId', 'complaintId', 'createdAt']);
+      allow delete: if false;
+    }
+
+    match /complaintHistory/{historyId} {
+      allow get, list: if isAdmin() ||
+        (isSignedIn() &&
+          resource.data.complaintId is string &&
+          exists(/databases/$(database)/documents/complaints/$(resource.data.complaintId)) &&
+          get(/databases/$(database)/documents/complaints/$(resource.data.complaintId)).data.userId == request.auth.uid);
+      allow create: if isValidComplaintHistory(request.resource.data) && (
+        isAdmin() ||
+        (isSignedIn() &&
+          request.resource.data.newStatus == 'Submitted' &&
+          request.resource.data.updatedBy == request.auth.uid &&
+          getAfter(/databases/$(database)/documents/complaints/$(request.resource.data.complaintId)).data.userId == request.auth.uid)
+      );
+      allow update, delete: if false;
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

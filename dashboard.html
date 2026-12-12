@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizen Dashboard – ComplaintBox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <section class="page-banner">
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1 id="welcome-heading">Citizen Dashboard</h1>
+        <p>Manage your submitted grievances, review administrator updates, and update your profile.</p>
+      </div>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline-light btn-sm" id="open-profile-btn">⚙️ Profile Settings</button>
+        <a href="./submit.html" class="btn btn-primary btn-sm">+ New Complaint</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" style="padding:2rem 1.25rem;">
+    <!-- In-App Notifications -->
+    <div id="notifications-box" style="margin-bottom:1.5rem;"></div>
+
+    <!-- Citizen Stats -->
+    <div class="stats-grid" style="margin-bottom:2rem;">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Complaints Submitted</div>
+          <div class="stat-value" id="c-stat-total">0</div>
+        </div>
+        <div class="stat-icon">📋</div>
+      </div>
+      <div class="stat-card stat-accent">
+        <div>
+          <div class="stat-label">Pending Complaints</div>
+          <div class="stat-value" id="c-stat-pending">0</div>
+        </div>
+        <div class="stat-icon">⏳</div>
+      </div>
+      <div class="stat-card stat-success">
+        <div>
+          <div class="stat-label">Resolved Complaints</div>
+          <div class="stat-value" id="c-stat-resolved">0</div>
+        </div>
+        <div class="stat-icon">✅</div>
+      </div>
+    </div>
+
+    <!-- Complaints Table -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+        <h2 style="margin:0;color:var(--navy-900);font-size:1.2rem;">Your Recent Complaints</h2>
+        <div class="filter-bar" style="margin:0;">
+          <input type="text" id="c-search" class="form-control" placeholder="Search ID or title..." />
+          <select id="c-status-filter" class="form-select">
+            <option value="">All Statuses</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="c-table-container"></div>
+    </div>
+  </main>
+
+  <!-- Complaint Details Modal -->
+  <div class="modal-backdrop" id="detail-modal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="dm-title">Complaint Details</h2>
+        <button type="button" class="modal-close" id="dm-close">&times;</button>
+      </div>
+      <div class="modal-body" id="dm-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="dm-pdf">📄 Download PDF</button>
+        <a id="dm-track-link" href="./track.html" class="btn btn-primary">Open Full Tracker</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Management Modal -->
+  <div class="modal-backdrop" id="profile-modal">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2>Profile Management</h2>
+        <button type="button" class="modal-close" id="pm-close">&times;</button>
+      </div>
+      <form id="profile-form">
+        <div class="modal-body">
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label class="form-label" for="pm-email">Email Address</label>
+            <input type="email" id="pm-email" class="form-control" readonly />
+          </div>
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label class="form-label" for="pm-name">Full Name</label>
+            <input type="text" id="pm-name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="pm-mobile">Mobile Number</label>
+            <input type="tel" id="pm-mobile" class="form-control" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="pm-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+
+  <script type="module">
+    import {
+      initLayout,
+      escapeHtml,
+      formatDate,
+      statusBadge,
+      priorityBadge,
+      renderProgressTracker,
+      downloadComplaintPDF,
+      showToast
+    } from './js/ui.js';
+    import { getMyComplaints, getComplaintById, updateProfile, STATUSES } from './js/store.js';
+
+    let allMine = [];
+    let activeDetailComplaint = null;
+
+    function renderTable() {
+      const q = document.getElementById('c-search').value.trim().toLowerCase();
+      const st = document.getElementById('c-status-filter').value;
+
+      const filtered = allMine.filter((c) => {
+        const matchQ = !q || c.complaintId.toLowerCase().includes(q) || c.title.toLowerCase().includes(q);
+        const matchS = !st || c.status === st;
+        return matchQ && matchS;
+      });
+
+      const container = document.getElementById('c-table-container');
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <h3 style="margin:0 0 0.35rem;color:var(--navy-900);">No Complaints Found</h3>
+            <p style="margin:0 0 1rem;">You have not submitted any complaints matching this filter yet.</p>
+            <a href="./submit.html" class="btn btn-primary btn-sm">Submit Your First Complaint</a>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Complaint ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Submission Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered
+                .map(
+                  (c) => `
+                <tr>
+                  <td><strong>${escapeHtml(c.complaintId)}</strong></td>
+                  <td>${escapeHtml(c.title)}</td>
+                  <td>${escapeHtml(c.category)}</td>
+                  <td>${escapeHtml(formatDate(c.createdAt))}</td>
+                  <td>${statusBadge(c.status)}</td>
+                  <td><button type="button" class="btn btn-outline btn-sm view-btn" data-id="${escapeHtml(c.complaintId)}">View Details</button></td>
+                </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>`;
+
+      container.querySelectorAll('.view-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openDetailModal(btn.dataset.id));
+      });
+    }
+
+    async function openDetailModal(id) {
+      const res = await getComplaintById(id);
+      if (!res) return;
+      const { complaint: c, history } = res;
+      activeDetailComplaint = c;
+
+      document.getElementById('dm-title').textContent = `${c.complaintId} – ${c.title}`;
+      document.getElementById('dm-track-link').href = `./track.html?id=${encodeURIComponent(c.complaintId)}`;
+      document.getElementById('dm-body').innerHTML = `
+        ${renderProgressTracker(c.status)}
+        <div class="detail-grid" style="margin-top:1rem;">
+          <div><div class="detail-item-label">Category</div><div class="detail-item-value">${escapeHtml(c.category)}</div></div>
+          <div><div class="detail-item-label">Priority</div><div class="detail-item-value">${priorityBadge(c.priority)}</div></div>
+          <div><div class="detail-item-label">Department</div><div class="detail-item-value">${escapeHtml(c.department || 'Pending Assignment')}</div></div>
+          <div><div class="detail-item-label">Last Updated</div><div class="detail-item-value">${escapeHtml(formatDate(c.updatedAt))}</div></div>
+        </div>
+        <div style="margin-bottom:1rem;">
+          <div class="detail-item-label">Location</div>
+          <div>${escapeHtml(c.address)}, ${escapeHtml(c.city)}, ${escapeHtml(c.district)}, ${escapeHtml(c.state)}</div>
+        </div>
+        <div style="margin-bottom:1rem;">
+          <div class="detail-item-label">Description</div>
+          <p style="margin:0.25rem 0 0;color:var(--text-secondary);">${escapeHtml(c.description)}</p>
+        </div>
+        <div class="alert ${c.status === 'Rejected' ? 'alert-danger' : 'alert-info'}">
+          <div><strong>Administrator Remarks:</strong> ${escapeHtml(c.adminRemarks || 'No remarks yet.')}</div>
+        </div>
+        ${c.imageUrl ? `<div style="margin-bottom:1rem;"><div class="detail-item-label" style="margin-bottom:0.35rem;">Supporting Image</div><img src="${escapeHtml(c.imageUrl)}" alt="Evidence" style="max-height:200px;border-radius:8px;" /></div>` : ''}
+        <h4 style="margin:0 0 0.6rem;color:var(--navy-900);">Timeline</h4>
+        <ul class="timeline">
+          ${history.map((h) => `<li class="timeline-item"><strong>${escapeHtml(h.newStatus)}</strong> — ${escapeHtml(h.remarks || '')}<div class="timeline-meta">${escapeHtml(formatDate(h.updatedAt))}</div></li>`).join('')}
+        </ul>`;
+
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    (async () => {
+      const user = await initLayout('dashboard');
+      if (!user) {
+        window.location.href = './login.html?redirect=./dashboard.html';
+        return;
+      }
+
+      document.getElementById('welcome-heading').textContent = `Welcome, ${user.name}`;
+      const statusSel = document.getElementById('c-status-filter');
+      STATUSES.forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = s;
+        statusSel.appendChild(opt);
+      });
+
+      allMine = await getMyComplaints();
+
+      document.getElementById('c-stat-total').textContent = allMine.length;
+      document.getElementById('c-stat-pending').textContent = allMine.filter((c) =>
+        ['Submitted', 'Under Review', 'Assigned', 'In Progress'].includes(c.status)
+      ).length;
+      document.getElementById('c-stat-resolved').textContent = allMine.filter((c) => c.status === 'Resolved').length;
+
+      // In-app notifications for recently updated complaints
+      const updates = allMine.filter((c) => c.status !== 'Submitted').slice(0, 2);
+      if (updates.length) {
+        document.getElementById('notifications-box').innerHTML = `
+          <div class="alert alert-info">
+            <div>
+              <strong>🔔 Recent Updates:</strong>
+              ${updates.map((u) => `<div><strong>${escapeHtml(u.complaintId)}</strong> (${escapeHtml(u.title)}) is currently <strong>${escapeHtml(u.status)}</strong>.</div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      renderTable();
+
+      document.getElementById('c-search').addEventListener('input', renderTable);
+      statusSel.addEventListener('change', renderTable);
+
+      document.getElementById('dm-close').addEventListener('click', () => document.getElementById('detail-modal').classList.remove('open'));
+      document.getElementById('dm-pdf').addEventListener('click', () => {
+        if (activeDetailComplaint) downloadComplaintPDF(activeDetailComplaint);
+      });
+
+      // Profile Modal
+      const pm = document.getElementById('profile-modal');
+      document.getElementById('open-profile-btn').addEventListener('click', () => {
+        document.getElementById('pm-email').value = user.email || '';
+        document.getElementById('pm-name').value = user.name || '';
+        document.getElementById('pm-mobile').value = user.mobile || '';
+        pm.classList.add('open');
+      });
+      document.getElementById('pm-close').addEventListener('click', () => pm.classList.remove('open'));
+      document.getElementById('pm-cancel').addEventListener('click', () => pm.classList.remove('open'));
+
+      document.getElementById('profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('pm-name').value.trim();
+        const mobile = document.getElementById('pm-mobile').value.trim();
+        if (name.length < 2 || !/^[0-9]{10,15}$/.test(mobile)) {
+          showToast('Please enter a valid name and 10–15 digit mobile number.', 'error');
+          return;
+        }
+        try {
+          const updated = await updateProfile({ name, mobile });
+          user.name = updated.name;
+          user.mobile = updated.mobile;
+          document.getElementById('welcome-heading').textContent = `Welcome, ${updated.name}`;
+          pm.classList.remove('open');
+          showToast('Profile updated successfully.', 'success');
+        } catch (err) {
+          showToast(err.message || 'Failed to update profile.', 'error');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComplaintBox – Digital Public Grievance Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="hero-eyebrow">🏛️ Digital Public Grievance Portal</div>
+          <h1>Speak Up. Make Your Community Better.</h1>
+          <p>
+            ComplaintBox connects citizens directly with municipal departments. Report road damage, water supply disruptions, streetlight outages, or sanitation issues online and track every resolution step transparently.
+          </p>
+          <div class="hero-cta">
+            <a href="./submit.html" class="btn btn-primary btn-lg">📝 Submit a Complaint</a>
+            <a href="./track.html" class="btn btn-outline-light btn-lg">🔍 Track Your Complaint</a>
+          </div>
+        </div>
+        <div class="hero-illustration">
+          <svg viewBox="0 0 420 320" width="100%" style="max-width:420px;" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Civic grievance resolution illustration">
+            <rect x="20" y="24" width="380" height="272" rx="20" fill="#163761" stroke="#335C91" stroke-width="2"/>
+            <rect x="44" y="50" width="210" height="220" rx="14" fill="#FFFFFF"/>
+            <rect x="64" y="74" width="110" height="12" rx="6" fill="#0F294A"/>
+            <rect x="64" y="98" width="165" height="8" rx="4" fill="#CBD5E1"/>
+            <rect x="64" y="116" width="145" height="8" rx="4" fill="#CBD5E1"/>
+            <rect x="64" y="142" width="168" height="44" rx="8" fill="#F3F7FC" stroke="#E2E8F0"/>
+            <circle cx="86" cy="164" r="11" fill="#EA580C"/>
+            <path d="M81.5 164L84.5 167L90.5 161" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="106" y="156" width="105" height="8" rx="4" fill="#0F294A"/>
+            <rect x="106" y="170" width="76" height="6" rx="3" fill="#64748B"/>
+            <rect x="64" y="202" width="168" height="44" rx="8" fill="#F3F7FC" stroke="#E2E8F0"/>
+            <circle cx="86" cy="224" r="11" fill="#15803D"/>
+            <path d="M81.5 224L84.5 227L90.5 221" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="106" y="216" width="110" height="8" rx="4" fill="#0F294A"/>
+            <rect x="106" y="230" width="84" height="6" rx="3" fill="#64748B"/>
+            <rect x="272" y="76" width="106" height="90" rx="14" fill="#EA580C"/>
+            <path d="M325 96L348 112V146H302V112L325 96Z" fill="#FFFFFF"/>
+            <rect x="319" y="124" width="12" height="22" rx="2" fill="#0F294A"/>
+            <rect x="272" y="182" width="106" height="88" rx="14" fill="#1E497F" stroke="#4B77B0"/>
+            <text x="325" y="218" text-anchor="middle" fill="#FED7AA" font-family="Inter, Arial" font-size="11" font-weight="700">STATUS</text>
+            <text x="325" y="242" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial" font-size="15" font-weight="800">RESOLVED</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Statistics Section -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Live Portal Metrics</span>
+          <h2>Grievance Resolution Overview</h2>
+          <p id="stats-subtitle">Real-time counts computed directly from stored grievance records.</p>
+        </div>
+        <div class="stats-grid" id="home-stats">
+          <div class="stat-card">
+            <div>
+              <div class="stat-label">Total Complaints</div>
+              <div class="stat-value" id="stat-total">—</div>
+            </div>
+            <div class="stat-icon">📊</div>
+          </div>
+          <div class="stat-card stat-accent">
+            <div>
+              <div class="stat-label">Pending Complaints</div>
+              <div class="stat-value" id="stat-pending">—</div>
+            </div>
+            <div class="stat-icon">⏳</div>
+          </div>
+          <div class="stat-card stat-success">
+            <div>
+              <div class="stat-label">Resolved Complaints</div>
+              <div class="stat-value" id="stat-resolved">—</div>
+            </div>
+            <div class="stat-icon">✅</div>
+          </div>
+          <div class="stat-card stat-warning">
+            <div>
+              <div class="stat-label">Under Review</div>
+              <div class="stat-value" id="stat-review">—</div>
+            </div>
+            <div class="stat-icon">🔎</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Simple 4-Step Process</span>
+          <h2>How ComplaintBox Works</h2>
+          <p>From reporting a civic issue to verified resolution in four transparent steps.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="card card-hover step-card">
+            <span class="step-number">1</span>
+            <h3>Register or Login</h3>
+            <p>Create your citizen account in seconds or sign in securely to manage your grievance submissions.</p>
+          </div>
+          <div class="card card-hover step-card">
+            <span class="step-number">2</span>
+            <h3>Submit Your Complaint</h3>
+            <p>Choose a category, describe the issue, add location details and optional photo evidence, and get a unique ID.</p>
+          </div>
+          <div class="card card-hover step-card">
+            <span class="step-number">3</span>
+            <h3>Track Complaint Status</h3>
+            <p>Use your Complaint ID anytime to view department assignment, administrator remarks, and live progress stages.</p>
+          </div>
+          <div class="card card-hover step-card">
+            <span class="step-number">4</span>
+            <h3>Get Your Issue Resolved</h3>
+            <p>Municipal departments act on your grievance and update the timeline until the issue is officially resolved.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Complaint Categories -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Civic Services Covered</span>
+          <h2>Complaint Categories</h2>
+          <p>Select any category below to report an issue directly to the relevant municipal department.</p>
+        </div>
+        <div class="categories-grid" id="categories-grid"></div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section section-alt" id="about">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">About The Platform</span>
+          <h2>Transparent Public Accountability</h2>
+          <p>
+            ComplaintBox is designed to streamline civic grievance redressal. Every complaint receives a unique tracking ID, an immutable status history timeline, and department-level accountability from submission to resolution.
+          </p>
+        </div>
+        <div style="display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;">
+          <a href="./submit.html" class="btn btn-navy">File a Grievance</a>
+          <a href="./login.html" class="btn btn-outline">Citizen &amp; Admin Portal</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script type="module">
+    import { initLayout } from './js/ui.js';
+    import { getStatistics, isDemoMode, CATEGORIES } from './js/store.js';
+
+    const categoryMeta = {
+      'Road Damage & Potholes': { icon: '🛣️', desc: 'Broken roads, potholes, damaged footpaths, and unsafe intersections.' },
+      'Water Supply Issues': { icon: '💧', desc: 'Irregular supply, low water pressure, pipeline leaks, or contamination.' },
+      'Electricity Problems': { icon: '⚡', desc: 'Power outages, exposed wires, transformer faults, and voltage issues.' },
+      'Garbage Collection': { icon: '🗑️', desc: 'Missed waste pickups, overflowing community bins, and illegal dumping.' },
+      'Drainage & Sewage Problems': { icon: '🚰', desc: 'Blocked stormwater drains, sewage overflow, and waterlogging.' },
+      'Streetlight Failures': { icon: '💡', desc: 'Non-functional streetlights, flickering poles, and dark public zones.' },
+      'Public Sanitation': { icon: '🧼', desc: 'Public restroom maintenance, market cleanliness, and vector control.' },
+      'Other Civic Issues': { icon: '📋', desc: 'Any other municipal infrastructure or public service grievance.' }
+    };
+
+    (async () => {
+      const user = await initLayout('home');
+
+      const grid = document.getElementById('categories-grid');
+      grid.innerHTML = CATEGORIES.map((cat) => {
+        const meta = categoryMeta[cat] || { icon: '📋', desc: 'Report civic issue.' };
+        return `
+          <a href="./submit.html?category=${encodeURIComponent(cat)}" class="card card-hover category-card">
+            <div class="category-icon">${meta.icon}</div>
+            <div>
+              <h3>${cat}</h3>
+              <p>${meta.desc}</p>
+            </div>
+          </a>`;
+      }).join('');
+
+      const stats = await getStatistics();
+      document.getElementById('stat-total').textContent = stats.total;
+      document.getElementById('stat-pending').textContent = stats.pending;
+      document.getElementById('stat-resolved').textContent = stats.resolved;
+      document.getElementById('stat-review').textContent = stats.underReview;
+
+      if (!isDemoMode() && !user) {
+        document.getElementById('stats-subtitle').textContent =
+          'Sign in to view your complaint statistics (public aggregate access is restricted by Firestore security rules).';
+      }
+    })();
+  </script>
+</body>
+</html>
